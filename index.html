@@ -116,7 +116,27 @@ const worlds=[
   ["Underground", "A fictional network of visitor tunnels, glowing caves and marked underground stations.", ["A guided tour pauses at a fictional underground station", "An imaginary elevator temporarily stops at a visitor level", "Your group enters a cave-themed movie set after closing"], ["Headlamp", "Cave map", "Glow sticks", "Spare batteries", "Chalk", "Signal whistle", "Notebook", "Reflective tape", "Walkie-talkie", "Padded mat"]],
   ["Everyone Disappeared", "A whimsical fictional town where the residents are mysteriously absent, but everything is peaceful.", ["You arrive during a town-wide hide-and-seek event", "A magical bus drops you in an empty village", "A film set looks like a real empty town"], ["Town directory", "Walkie-talkie", "Notebook", "Kitchen timer", "Calendar", "Paper signs", "Camera", "Library card", "Puzzle box", "Key-shaped prop"]]
 ];
-const sharedSupplies=['Notebook and pencil','Playing cards','Empty storage box','Roll of tape','Reusable cup','Paper clips','Small towel','Piece of string','Picture book','Toy dinosaur','Sunglasses','Paper crown','Colored markers','Sewing kit (fictional)','Compass','Puzzle pieces','Packet of stickers','Whistle','Folded blanket','Bag of imaginary tokens','Small backpack','Rubber duck','Spoon','Deck of blank cards','Fabric scarf','Snack box','Handheld fan','Water bottle'];
+const islandSupplies = [
+  'Waterproof matches', 'Large tarp', 'Fishing rod and tackle', 'First aid kit',
+  '50 feet of rope', 'Flashlight with batteries', 'Five litres of drinking water',
+  'Pocketknife', 'Metal cooking pot', 'Bag of rice', 'Sunscreen', 'Insect repellent',
+  'Sleeping bag', 'Mirror', 'Compass', 'Inflatable raft', 'Water purification tablets',
+  'Chocolate bars', 'Roll of duct tape', 'Fully charged cellphone with no signal',
+  'Whistle', 'Deck of playing cards', 'Hatchet', 'Magnifying glass', 'Survival handbook',
+  'Emergency blanket', 'Binoculars', 'Bottle of shampoo', 'Solar-powered emergency radio',
+  'Bag of assorted vegetable seeds'
+];
+const extraWorldSupplies = new Map([
+  ['Mountain', ['First aid kit', 'Emergency bivy', 'Rope', 'Whistle', 'Trail mix', 'Rain shell']],
+  ['Alien Planet', ['Portable beacon', 'Water recycler', 'Atmosphere map', 'Rechargeable lantern', 'Ration packs', 'Insulated sample case']],
+  ['Arctic', ['First aid kit', 'Insulated shelter', 'Hand warmers', 'Headlamp', 'Hot drink mix', 'Portable stove']],
+  ['Abandoned City', ['First aid kit', 'Bottled water', 'Metro map', 'Portable charger', 'Signal mirror', 'Sealed snack pack']],
+  ['Jungle', ['First aid kit', 'Insect repellent', 'Compass', 'Headlamp', 'Emergency whistle', 'Water purification tablets']],
+  ['Spaceship', ['Emergency beacon', 'Spare air filter', 'Rechargeable lantern', 'First aid kit', 'Sealed water pouch', 'Tether line']],
+  ['Prehistoric World', ['First aid kit', 'Field rations', 'Compass', 'Rope', 'Rain jacket', 'Emergency lantern']],
+  ['Underground', ['First aid kit', 'Rope', 'Water bottle', 'Emergency blanket', 'Trail markers', 'Portable lantern']],
+  ['Everyone Disappeared', ['Town map', 'Community noticeboard keys', 'Bottled water', 'Flashlight', 'Grocery delivery manifest', 'Portable charger']]
+]);
 
 </script><script>
 (()=>{'use strict';
@@ -453,66 +473,220 @@ function themesPage(){if(!themeRun)return head('Themed Adventures','Create a wor
 let r=themeRun,t=themes[r.id];return head(esc(t[0]),'A flexible 20–60 minute imaginative adventure.',btn('theme-back','← All adventures','flat')+btn('theme-start','↻ New version','primary',`data-id="${r.id}"`)+btn('print','Print','flat'))+`<div class="stack"><div class="panel" style="background:var(--lav)"><div class="step">Opening scene · ${esc(r.location)}</div><h2>${esc(t[1])}</h2><p><strong>Opening line:</strong> ${esc(r.line)}</p>${r.id===themes.length-1?`<label class="field">Your world / theme<input class="search" data-field="customTheme" value="${esc(r.custom||'')}" placeholder="Name your invented world"></label>`:''}</div><div class="grid"><div class="panel"><h3>Choose a role</h3><ul>${shuffleStable(r.roles).map(s=>`<li>${esc(s)}</li>`).join('')}</ul><p class="small">Other roles: narrator, director, prop designer, observer.</p></div><div class="panel"><h3>Costumes & props</h3><ul>${t[3].map(s=>`<li>${esc(s)}</li>`).join('')}</ul><p class="small">Optional. Imaginary or drawn versions work too.</p></div></div><div class="panel"><div class="step">Mission ${r.missionIndex+1} of ${r.missions.length}</div><h2>${esc(r.missions[r.missionIndex])}</h2>${btn('theme-mission','Next mission','secondary',r.missionIndex===r.missions.length-1?'disabled':'')}</div><div class="event"><div class="step">Plot twists · ${r.history.length}/${t[5].length}</div><h2>${esc(r.history.at(-1)||'Ready for the unexpected?')}</h2>${btn('theme-event','⚄ Draw plot twist','primary',r.deck.length?'':'disabled')} ${!r.deck.length?'<p class="small">All twists drawn. Finish the adventure or start a new version.</p>':''}</div>${r.history.length?`<details class="panel"><summary>Plot twist history</summary><ol>${r.history.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></details>`:''}<div class="panel"><h3>Closing the adventure</h3><p>Give every character a final moment. What did the group create together? What surprised you? What changed when a different idea was accepted?</p></div></div>`}
 const shuffleStable=a=>a;
 function startTheme(i){let t=themes[i];themeRun={id:i,location:pick(t[6]),line:pick(promptDecks['Opening line']),roles:shuffle(t[2]),missions:shuffle(t[4]),missionIndex:0,deck:shuffle(t[5]),history:[],custom:''};render()}
-let strandSettings={world:'0',difficulty:'Standard',limit:'5'};
-function strandedPage(){if(!strand)return head('STRANDED!','Choose a world, pack your supplies and improvise what happens next.')+`<div class="hero" style="background:#42305c"><div class="kicker">A fictional teamwork challenge</div><h1 style="font-size:clamp(42px,7vw,68px)">What now?</h1><p>Each round gives you a situation and a way to play it. There are no preset answers. When you reach the finale, end the story or keep it going.</p></div><div class="panel stack"><div class="filters">${field('world','Destination',[['random','Surprise destination'],...worlds.map((w,i)=>[i,w[0]])],strandSettings.world)}${field('difficulty','Challenge level',['Gentle','Standard','Challenge'],strandSettings.difficulty)}${field('limit','Supplies to keep',[3,4,5,6,7,8].map(n=>[n,n+' items']),strandSettings.limit)}</div><p class="small">Suggested ages 8+ for Gentle, 10+ for Standard and 13+ for Challenge. All scenarios are fictional, non-graphic and can be played seated or solo.</p>${btn('strand-start','Start randomized adventure','primary')}</div><div class="grid">${worlds.map((w,i)=>`<button class="tile" style="background:${['var(--orange)','var(--sky)','var(--lav)','var(--mint)','var(--yellow)'][i%5]}" data-action="world-start" data-id="${i}"><span class="symbol">${['◉','▲','✦','❄','▦','♧','⬡','◈','◒','?'][i]}</span><strong>${esc(w[0])}</strong><small>${esc(w[1])}</small></button>`).join('')}</div>`;
-let r=strand,w=worlds[r.id],round=r.history.length,total=r.total;return head('STRANDED: '+esc(w[0]),`${esc(r.difficulty)} · Fictional scenario`,btn('strand-back','← New adventure','flat')+btn('print','Print','flat'))+`<div class="stack"><div class="panel" style="background:var(--orange)"><div class="step">Your backstory</div><h2>${esc(r.cause)}</h2><p>${esc(w[1])}</p><strong>Mission:</strong> ${esc(r.goal[0].toUpperCase()+r.goal.slice(1))}.<p class="small" style="margin:8px 0 0">Roles to consider: coordinator, supply keeper, idea recorder, storyteller, observer.</p></div>${!r.started?`<div class="panel"><div class="row between"><h2>Choose your supplies</h2><span class="tag" role="status">${r.selected.length} / ${r.limit} selected</span></div><p>Choose exactly ${r.limit} of ${r.supplies.length} items. Talk about why you want each one.</p><div class="supply-grid">${r.supplies.map((s,i)=>`<button class="supply ${r.selected.includes(i)?'chosen':''}" data-action="supply" data-id="${i}" aria-pressed="${r.selected.includes(i)}" ${!r.selected.includes(i)&&r.selected.length>=r.limit?'disabled':''}>${r.selected.includes(i)?'✓ ':''}${esc(s)}</button>`).join('')}</div><div style="margin-top:15px">${btn('strand-lock','Lock supplies & begin','primary',r.selected.length===r.limit?'':'disabled')}</div></div>`:`<div class="panel"><h3>Your chosen inventory</h3>${r.selected.map(i=>`<span class="tag">${esc(r.supplies[i])}</span>`).join('')}<p class="small" style="margin-top:12px">Keep the original inventory as a reference. Describe any imagined changes in your group decision log.</p></div><div class="event"><div class="step">Event ${round} of ${total} · ${round===total?'Final round':round===0?'Ready':esc(r.history.at(-1)?.type)}</div><div class="progress" role="progressbar" aria-label="Adventure progress" aria-valuenow="${round}" aria-valuemin="0" aria-valuemax="${total}"><div style="width:${100*round/total}%"></div></div><h2 style="margin-top:15px">${esc(r.history.at(-1)?.text||'Your group has arrived. What will you do first?')}</h2><p>${esc(r.history.at(-1)?.action || 'Propose a first move and say why. Try it in a scene, tell the story, or sketch it.')}</p><label class="field">Group decision (optional)<textarea data-field="decision" placeholder="Invent your own answer and keep it in the story…">${esc(r.notes[round]||'')}</textarea></label><div class="row" style="margin-top:12px">${btn('strand-event',round===total?'Adventure complete':'⚄ Draw next event','primary',round===total?'disabled':'')}</div></div>${round?`<details class="panel"><summary>Adventure & decision history</summary><ol><li>Arrival: ${esc(r.notes[0]||'No decision recorded')}</li>${r.history.map((e,i)=>`<li><strong>${esc(e.type)}:</strong> ${esc(e.text)}<br>${esc(e.action)}<br><span class="small">${esc(r.notes[i+1]||'No decision recorded')}</span></li>`).join('')}</ol></details>`:''}${round===total?`<div class="panel" style="background:var(--mint)"><h2>Mission debrief</h2><ul><li>What was your most useful supply? What surprised you?</li><li>How did the group handle different opinions?</li><li>What did you change when new information appeared?</li><li>What would you do differently in the next adventure?</li></ul>${btn('strand-continue','Continue the story','primary')} ${btn('strand-replay','Start a fresh version','flat')}</div>`:''}`}</div>`}
-// Each destination supplies story details that can be recombined without leaving its setting.
-const strandStories = [
-  ['the lighthouse that only works at low tide', 'the keeper of a floating post office', 'a bottle full of undelivered letters', 'get a message to a boat that never stops moving'],
-  ['the summit café with a one-table dining room', 'a guide whose map is drawn on a scarf', 'a trail marker that keeps pointing uphill', 'host a summit festival while the cable car is out'],
-  ['the market where shadows are traded', 'a robot that takes metaphors literally', 'an egg that echoes the last thing it heard', 'get a message to your ship using the local market'],
-  ['the research station with a greenhouse in its attic', 'a radio host who broadcasts only riddles', 'a crate labelled SUMMER', 'send a live broadcast from the station before the lights go out'],
-  ['the subway platform marked Tomorrow', 'a street sweeper who collects lost announcements', 'a library book with tomorrow’s date stamped inside', 'find out who keeps making announcements in an empty city'],
-  ['the research platform above the canopy', 'a field researcher who communicates through sketches', 'a notebook full of maps drawn by birds', 'bring back an exhibit that explains the jungle without collecting anything from it'],
-  ['the cargo bay where gravity works sideways', 'a service robot running for captain', 'a parcel addressed to the ship itself', 'convince the next station to let your peculiar ship dock'],
-  ['the museum kiosk next to a dinosaur nesting ground', 'a park guide from a different century', 'a fossil with a fresh museum label', 'leave a clue that your future crew can use to reopen the portal'],
-  ['the cavern where echoes arrive early', 'an elevator operator who has lost the list of floors', 'a visitor badge printed with a room that doesn’t exist', 'get everyone to the station’s grand opening without a working directory'],
-  ['the town hall with a rehearsal already in progress', 'a delivery robot with a route and nobody to sign for it', 'an invitation for a guest named Nobody', 'figure out where the town went before the welcome party starts']
+let strandSettings={world:'0',difficulty:'Standard',limit:'auto'};
+function strandedPage(){if(!strand)return head('STRANDED!','Choose a world, pack your supplies and improvise what happens next.')+`<div class="hero" style="background:#42305c"><div class="kicker">A fictional teamwork challenge</div><h1 style="font-size:clamp(42px,7vw,68px)">What now?</h1><p>Pack your supplies, pick an approach and see what your choice sets in motion. Act it out, tell the story or sketch what happens.</p></div><div class="panel stack"><div class="filters">${field('world','Destination',[['random','Surprise destination'],...worlds.map((w,i)=>[i,w[0]])],strandSettings.world)}${field('difficulty','Challenge level',['Gentle','Standard','Challenge'],strandSettings.difficulty)}${field('limit','Supplies to keep',[['auto','Destination default (10 island, 5 elsewhere)'],...[3,4,5,6,7,8,10].map(n=>[n,n+' items'])],strandSettings.limit)}</div><p class="small">Suggested ages 8+ for Gentle, 10+ for Standard and 13+ for Challenge. All scenarios are fictional, non-graphic and can be played seated or solo.</p>${btn('strand-start','Start randomized adventure','primary')}</div><div class="grid">${worlds.map((w,i)=>`<button class="tile" style="background:${['var(--orange)','var(--sky)','var(--lav)','var(--mint)','var(--yellow)'][i%5]}" data-action="world-start" data-id="${i}"><span class="symbol">${['◉','▲','✦','❄','▦','♧','⬡','◈','◒','?'][i]}</span><strong>${esc(w[0])}</strong><small>${esc(w[1])}</small></button>`).join('')}</div>`;
+let r=strand,w=worlds[r.id];return head('STRANDED: '+esc(w[0]),`${esc(r.difficulty)} · Fictional scenario`,btn('strand-back','← New adventure','flat')+btn('print','Print','flat'))+`<div class="stack"><div class="panel" style="background:var(--orange)"><div class="step">Your backstory</div><h2>${esc(r.cause)}</h2><p>${esc(w[1])}</p><strong>Mission:</strong> ${esc(r.goal)}<p class="small" style="margin:8px 0 0">Roles to consider: coordinator, supply keeper, idea recorder, storyteller, observer.</p></div>${!r.started?`<div class="panel"><div class="row between"><h2>Choose your supplies</h2><span class="tag" role="status">${r.selected.length} / ${r.limit} selected</span></div><p>Choose exactly ${r.limit} of ${r.supplies.length} items. ${r.id===0 ? 'Make a private shortlist first, then agree on one group inventory. Playing solo? Pick your own list.' : 'Talk about why you want each one.'}</p><div class="supply-grid">${r.supplies.map((s,i)=>`<button class="supply ${r.selected.includes(i)?'chosen':''}" data-action="supply" data-id="${i}" aria-pressed="${r.selected.includes(i)}" ${!r.selected.includes(i)&&r.selected.length>=r.limit?'disabled':''}>${r.selected.includes(i)?'✓ ':''}${esc(s)}</button>`).join('')}</div><div style="margin-top:15px">${btn('strand-lock','Lock supplies & begin','primary',r.selected.length===r.limit?'':'disabled')}</div></div>`:strandPlay(r)}</div>`}
+
+const strandMissions = [
+  {
+    backstory: 'Your boat was damaged near a remote island. Your crew salvaged a crate of supplies.',
+    goal: 'Get a passing ship to spot your crew before it rounds the headland.',
+    opening: 'From the beach, you spot a ship moving along the horizon. It will pass the island only once.',
+    routes: ['Set up a signal on the beach', 'Move to the headland for a clearer view'],
+    setbacks: ['A tropical storm pushes the crew off the open beach. Tell the story of what you manage to bring under cover.', 'A crew member twists an ankle on the way up. Decide how they can help direct the signal from where they are.', 'The crew disagrees about where to signal from. Let each side make its case before choosing a spot.'],
+    complications: ['Your freshwater source is contaminated. Decide what you can set aside for the crew while the signal team works.', 'An animal steals some of the food. Decide whether someone stays with the supplies while the others signal.', 'You find a chart showing this ship only passes once a month. What changes in your backup plan?', { packLoss: true, text: 'A sudden downpour leaves some of your supplies out of reach.' }],
+    finish: 'The ship is about to disappear behind the headland. Show the signal, then decide what the people on deck do when they see it.',
+    followUp: 'A small boat comes close enough for the people aboard to call out. What does your crew ask for first?'
+  },
+  {
+    backstory: 'A cable car delay has left your crew at the summit station.',
+    goal: 'Get word to the valley before the cable car station closes.',
+    opening: 'The cable car stops at the summit. The valley crew expects a check-in before closing time.',
+    routes: ['Call from the station’s radio room', 'Signal from the old trail shelter'],
+    setbacks: ['The radio receives every message as a whisper. The operator can make out just three words.', 'Cloud rolls in below the shelter. Your signal has to reach someone who can hear you but cannot see you.', 'Your group has a faster idea. Let a character who wants to stay put name one problem with it.'],
+    complications: ['The valley answers with the wrong group name. How will you confirm they heard you?', 'The station clock and your guide disagree about the time. Decide whose deadline to work to.'],
+    finish: 'The valley crew sends a final check-in. Show how you confirm who and where you are.',
+    followUp: 'The valley crew wants a message for the next group boarding the cable car. What do you tell them?'
+  },
+  {
+    backstory: 'Your exploration pod made an unexpected landing beside an alien market.',
+    goal: 'Send your ship a message that identifies where you landed.',
+    opening: 'An alien market has two ways to send messages off-world. The vendors recognize landmarks your ship has never seen.',
+    routes: ['Ask the translation robot to transmit', 'Send a picture through the market relay'],
+    setbacks: ['The robot translates your location as a food order. Try saying it without using place names.', 'The relay sends pictures as shadows. Show what landmark someone could recognize from its outline.', 'The vendors disagree about the landmark you picked. Ask one question that could settle it.'],
+    complications: ['A vendor insists on being introduced in your message. Fit them in without hiding your location.', 'The market has two identical towers. Add a detail that tells your ship which one you mean.'],
+    finish: 'Your ship reads back its best guess. Show how you confirm or correct it before the channel closes.',
+    followUp: 'The ship wants to know how to greet the vendors when it lands. Have the vendors and crew rehearse the greeting.'
+  },
+  {
+    backstory: 'Your research crew is stuck at a remote station overnight.',
+    goal: 'Broadcast the research station’s location before the power switches off.',
+    opening: 'The station gives you one brief broadcast before its power is redirected to the greenhouse.',
+    routes: ['Take over the station radio', 'Relay a message through the greenhouse crew'],
+    setbacks: ['The radio can broadcast only over an old riddle show. Agree on a clue the listening crew can actually solve.', 'The greenhouse crew can take only gestures and sketches through the window. Show them what to relay.', 'The station map has two names for this camp. Have the crew work out how a listener would recognize it.'],
+    complications: ['A listener asks whether everybody is accounted for. Fit the answer and the location into one breath.', 'The host introduces you as a rival station. Find a quick way to correct the introduction.'],
+    finish: 'The broadcast light flashes. Send the message and play the listening crew’s acknowledgment.',
+    followUp: 'A second station heard your broadcast and asks to add its own check-in. Decide how to share the channel.'
+  },
+  {
+    backstory: 'Your group stepped off a train into a city that looks completely empty.',
+    goal: 'Find who is making announcements in the empty city.',
+    opening: 'A subway speaker calls your group by name. In ten minutes, the last announcement plays.',
+    routes: ['Follow the sound to the control room', 'Leave a reply at the station information desk'],
+    setbacks: ['Every speaker broadcasts from the same recording. Find a clue that would tell you which room is live.', 'Someone at the desk replies with yesterday’s date. Show how you test whether they can answer a new question.', 'The announcement gives a location that is missing from the map. Decide how your plan could still narrow it down.'],
+    complications: ['One speaker plays a sentence your crew said earlier. Decide what evidence you need before following it.', 'Someone has left a station directory with one page folded. Invent the detail that catches your eye.'],
+    finish: 'The last announcement starts. Reveal who is behind the voice and what they wanted your group to hear.',
+    followUp: 'The announcer offers to let your group make the next message. What do you want the city to hear?'
+  },
+  {
+    backstory: 'Your boat dropped you at a jungle research dock ahead of the field team.',
+    goal: 'Show the research crew evidence of what is making the canopy move.',
+    opening: 'Something moves the treetops in a repeating pattern. The research team needs a report without taking anything from the site.',
+    routes: ['Watch from the research platform', 'Follow the movement from the marked trail'],
+    setbacks: ['The platform can see the movement but cannot hear it. Recreate the pattern clearly enough for someone else to recognize.', 'The trail winds away from the best viewpoint. Work out what you can learn by listening.', 'Two people saw different things. Find one detail their stories share.'],
+    complications: ['A researcher thinks you are describing wind. Show the detail that makes your group consider another explanation.', 'A second patch of canopy starts moving in a different rhythm. Make room for it in your report.'],
+    finish: 'The researchers ask for a short demonstration. Show the evidence and share what your crew thinks is happening.',
+    followUp: 'A new guide wants a one-minute briefing before checking your findings. Choose one detail the guide should watch for.'
+  },
+  {
+    backstory: 'Your research ship has arrived early at a station with an unfamiliar docking bay.',
+    goal: 'Convince the next station that your ship is ready to dock.',
+    opening: 'The station requests proof that your ship can handle its sideways gravity in the docking bay.',
+    routes: ['Send a demonstration from the cargo bay', 'Ask the service robot to talk the station through it'],
+    setbacks: ['The demonstration feed is rotated. Find a way to show the station what is up and what is sideways.', 'The robot introduces itself as the station inspector. Have someone correct the mix-up and get the interview back on track.', 'The station does not recognize your usual docking procedure. Explain one part they can verify for themselves.'],
+    complications: ['The station wants proof that something loose will stay put. Improvise what the camera sees.', 'A parcel ends up in the shot and the station mistakes it for part of the demonstration. Decide whether to use it or explain it.'],
+    finish: 'The station asks for a final demonstration. Show what you send and play the station’s decision.',
+    followUp: 'The station assigns a dock built for a much smaller ship. Negotiate a space your crew can actually use.'
+  },
+  {
+    backstory: 'A glitch in a museum portal dropped your crew into a prehistoric park.',
+    goal: 'Leave a clue your future crew can use to reopen the time portal.',
+    opening: 'The portal has shut. A museum guide says the next crew will pass this spot, but the landscape will look different by then.',
+    routes: ['Build a clue around the fossil display', 'Teach the park guide a message to pass along'],
+    setbacks: ['The fossil display will be moved before the crew arrives. Make the clue useful even without its current location.', 'The guide remembers rhythms but forgets sentences. Change your directions into a rhythm they can repeat.', 'The guide challenges one assumption in your clue. Make sure somebody arriving for the first time could follow it.'],
+    complications: ['Two landmarks have the same shape. Add a distinguishing detail to your clue.', 'A curious dinosaur wanders into the scene. Decide which part of the clue still makes sense after it leaves.'],
+    finish: 'Jump ahead to the future crew finding your clue. Play whether they understand it and what happens to the portal.',
+    followUp: 'The future crew asks what they should leave for whoever comes next. Make a new clue together.'
+  },
+  {
+    backstory: 'A power flicker scrambled the signs at a brand-new underground station.',
+    goal: 'Guide the opening-day visitors to the right underground platform.',
+    opening: 'The elevator directory has gone blank. Visitors are lining up and the opening bell is about to ring.',
+    routes: ['Ask the elevator operator to test a route', 'Mark a route through the visitor tunnels'],
+    setbacks: ['The elevator announces floors by sound, with no numbers. Agree on the sound your visitors should listen for.', 'The tunnel branches echo each other. Find a sign a visitor can identify without hearing your directions.', 'A visitor raises a problem with your route. Ask what would help them follow it.'],
+    complications: ['A guide starts repeating an old set of directions. Have the crew correct the mix-up in character.', 'Two groups arrive from different doors. Work out how they will recognize the same destination.'],
+    finish: 'The bell rings. Play the first visitors following your directions and show where they end up.',
+    followUp: 'The first visitors offer to guide the next group. Give them directions they can pass on in one sentence.'
+  },
+  {
+    backstory: 'Your bus arrives for a town celebration, but nobody is there to meet it.',
+    goal: 'Find where the townspeople went before their welcome party starts.',
+    opening: 'An unattended speaker is rehearsing a welcome speech. A delivery robot and a stack of invitations offer two leads.',
+    routes: ['Follow the delivery robot’s last route', 'Trace where the invitations came from'],
+    setbacks: ['The robot visits the same doorstep three times. Figure out what that stop has in common with the missing townspeople.', 'All invitations are addressed to “Nobody.” Find the clue that tells your crew whether that is a name or a hint.', 'Two people on your crew read the clues differently. Decide what you could check before you commit.'],
+    complications: ['The speech thanks a club your crew has never heard of. Invent a clue that ties it to one of your leads.', 'A party delivery has been redirected. Find out who could have changed the address.'],
+    finish: 'The welcome music starts. Reveal where everyone has been and what the group discovers when they arrive.',
+    followUp: 'The townspeople ask your group to welcome one more late guest. Invent an introduction that explains the mix-up.'
+  }
 ];
 
-function strandChapter(run) {
-  const [place, contact, clue] = strandStories[run.id];
-  const inventory = shuffle(run.selected.map(i => run.supplies[i]));
-  const [first, second, third] = inventory;
-  const discovery = [
-    [`At ${place}, you find ${clue} beside a note: “You’ll know what to do.”`, 'What do you think the note means? Show your first move in a short scene.'],
-    [`At ${place}, ${contact} asks you to explain why you’re here without using your name or job title.`, `Use ${first} as a visual introduction. What does your new acquaintance get right? What do they misread?`],
-    [`A visitor at ${place} insists that ${first} belongs in a museum.`, 'Tell them its completely invented history. Decide whether to lend it, trade it or keep it.'],
-    [`At ${place}, you discover ${clue}. Two people have left completely different explanations for it.`, 'Invent both explanations. What could you do to find out which one makes sense?']
-  ];
-  const bargains = [
-    [`You meet ${contact}. They’ll help with your mission if you can make something useful out of ${first} and ${second}.`, 'Pitch two inventions. Let someone play the contact and ask one awkward question before you choose.'],
-    [`You meet ${contact}. They can get you inside ${place}, but they want ${first} in exchange.`, 'Offer a different deal, agree to the trade or invent another way in. Act out the negotiation.'],
-    [`Someone at ${place} wants ${second} for a completely different reason than you do.`, 'Play both sides of the conversation. Can you find an arrangement that gets each of you something?']
-  ];
-  const reversals = [
-    [`Your plan is under way when ${contact} reveals that ${clue} was meant for someone else.`, 'Who was supposed to receive it? Keep one part of your last plan and change the part this discovery complicates.'],
-    [`At ${place}, someone has copied your plan word for word. They misunderstood one important detail.`, `Show the misunderstanding. Use ${second} as a prop to explain what you actually meant.`],
-    [`You can still use ${first}, but for this round it can only be used as a signal.`, `Decide what the signal means. Show how you would carry out the rest of your plan with ${second} or ${third}.`],
-    [`A visitor at ${place} knows what ${clue} means, but gives every answer as a question.`, 'Improvise three exchanges. Pick one answer you trust and decide what it changes.']
-  ];
-  const forks = [
-    [`At ${place}, you get one chance to demonstrate your plan to a skeptical audience.`, `Pitch the plan in three lines or show it silently using ${first}. What would make the audience say yes?`],
-    [`You can get a quick answer from ${contact} or find out for yourselves what ${clue} means.`, 'Give each route a believable benefit. Choose one, then tell the story of what happens next.'],
-    [`Your best idea would help you finish the mission, but somebody at ${place} would have to give something up.`, 'Invent the person and what matters to them. Try negotiating a deal, changing your plan or walking away.'],
-    [`A rival crew offers a shortcut if they get credit for finishing your mission.`, 'Take the offer, counter it or propose a different route. What would your character care about most?']
-  ];
-  const finale = [
-    [`It’s time to finish your mission. At ${place}, the only person who can tell what happened is ${contact}.`, `Show them what you did using ${first} or ${third}. End the story with their reaction.`],
-    [`The story is nearly over. Someone brings back ${clue} and asks what should happen to it.`, 'End with a choice that shows what your crew cares about. Give each character one line about what happens next.'],
-    [`Someone at ${place} calls your crew’s plan impossible, right before you try it.`, 'Play the final thirty seconds. Give the ending one moment that surprises even the people telling it.']
-  ];
-  const event = (type, [text, action]) => ({type, text, action});
-  const draw = (type, options) => event(type, pick(options));
-  const [surpriseA, surpriseB, surpriseC] = shuffle(reversals);
-  const [choiceA, choiceB] = shuffle(forks);
-  const [dealA, dealB] = shuffle(bargains);
-  const opening = [draw('Discovery', discovery), event('Bargain', dealA)];
-  const ending = draw('Finale', finale);
-  if (run.difficulty === 'Gentle') return [...opening, event('Choice', choiceA), ending];
-  const middle = [event('Twist', surpriseA), event('Choice', choiceA)];
-  if (run.difficulty === 'Standard') return [...opening, ...middle, event('Twist', surpriseB), ending];
-  return [...opening, ...middle, event('Bargain', dealB), event('Twist', surpriseC), event('Choice', choiceB), ending];
+const strandSequences = {
+  Gentle: ['route', 'setback', 'pivot', 'finale'],
+  Standard: ['route', 'recon', 'setback', 'pivot', 'rehearse', 'finale'],
+  Challenge: ['route', 'recon', 'setback', 'complication', 'pivot', 'rehearse', 'handoff', 'finale']
+};
+
+function strandScene(run) {
+  const mission = strandMissions[run.id];
+  const stage = run.sequence[run.history.length];
+  const route = run.route >= 0 ? mission.routes[run.route] : 'Your crew’s own approach';
+  const supply = run.gear === null ? null : run.supplies[run.gear];
+  const routeNote = run.history[0]?.note;
+  const recovery = {
+    adapt: 'You decided to adapt the first plan.',
+    switch: 'You decided to change approaches.',
+    invent: 'You decided to combine ideas or invent a new plan.'
+  }[run.recovery];
+
+  switch (stage) {
+    case 'route':
+      return { title: 'Choose your approach', text: mission.opening,
+        prompt: 'Give each plan a quick pitch. Vote, agree together, or try your own idea.',
+        options: [...mission.routes, 'Try our own approach'] };
+    case 'recon':
+      return { title: 'Test the idea', text: route,
+        prompt: 'Act out or sketch the first 20 seconds. Have one person name a detail that could make the plan easier or harder.' };
+    case 'setback':
+      return { context: routeNote, title: 'Something gets in the way', text: mission.setbacks[run.route < 0 ? 2 : run.route],
+        prompt: run.difficulty === 'Gentle'
+          ? 'Take turns suggesting one change. Someone can pass or choose the idea to try.'
+          : 'Offer two possible responses. Let someone play a character who has a reason to prefer each one.' };
+    case 'complication':
+      return { title: 'One more wrinkle', text: run.complication,
+        context: run.unavailable.length ? `Out of reach for the rest of the mission: ${run.unavailable.map(index => run.supplies[index]).join(', ')}.` : '',
+        prompt: 'Decide what still works from the previous round and what needs to change.' };
+    case 'pivot':
+      return { title: 'Make the call', text: 'Agree on how to handle the setback before moving on.',
+        prompt: 'Pick an item from your pack if it helps. Say or show what you’ll use it for, then choose how to proceed.',
+        options: ['Adapt our first plan', run.route >= 0 ? `Switch to: ${mission.routes[1 - run.route]}` : 'Switch to a different approach', 'Combine ideas or invent a new plan'],
+        gear: true };
+    case 'rehearse':
+      return { title: 'Try it out', text: recovery,
+        prompt: supply ? `Play or describe a quick rehearsal using your ${supply}. What needs one last adjustment?`
+          : 'Play or describe a quick rehearsal using your crew and surroundings. What needs one last adjustment?' };
+    case 'handoff':
+      return { title: 'Hand it over', text: 'The person who had the idea has to hand it off to someone else.',
+        prompt: 'Explain the plan in one sentence. Let the next person play it back their way. Agree on one detail they must keep.' };
+    case 'finale':
+      return { title: 'Play the finale', text: mission.finish,
+        prompt: [recovery, supply ? `Bring back your ${supply} or show why you changed your mind about how to use it.` : 'Bring back one detail from an earlier round.'].join(' ') };
+    case 'epilogue':
+      return { title: 'One last scene', text: mission.followUp,
+        prompt: 'Play it, narrate it or give each character one closing line.' };
+  }
+}
+
+function advanceStrand(choice) {
+  const scene = strandScene(strand);
+  if (!scene || (scene.options && !scene.options[choice])) return;
+
+  const stage = strand.sequence[strand.history.length];
+  if (strand.sequence[strand.history.length + 1] === 'complication' && strand.packLoss) {
+    strand.unavailable = shuffle(strand.selected).slice(0, Math.min(3, strand.selected.length - 1));
+  }
+  if (stage === 'route') strand.route = choice === 2 ? -1 : choice;
+  if (stage === 'pivot') strand.recovery = ['adapt', 'switch', 'invent'][choice];
+  strand.history.push({
+    ...scene,
+    choice: scene.options?.[choice],
+    supply: scene.gear && strand.gear !== null ? strand.supplies[strand.gear] : '',
+    note: strand.note.trim()
+  });
+  strand.note = '';
+  render();
+  main.querySelector('[data-strand-heading]')?.focus();
+}
+
+function strandPlay(run) {
+  const scene = strandScene(run);
+  const completed = run.history.length;
+  const total = run.sequence.length;
+  const history = completed ? `<details class="panel"><summary>Story so far</summary><ol>${run.history.map(event =>
+    `<li><strong>${esc(event.title)}</strong><p>${esc(event.text)}</p>${event.context ? `<p>${esc(event.context)}</p>` : ''}${event.choice ? `<p>Choice: ${esc(event.choice)}${event.supply ? ` · ${esc(event.supply)}` : ''}</p>` : ''}${event.note ? `<p>${esc(event.note)}</p>` : ''}</li>`
+  ).join('')}</ol></details>` : '';
+  if (!scene) return `<div class="panel" style="background:var(--mint)"><h2 tabindex="-1" data-strand-heading>Mission debrief</h2>
+    <ul><li>Which choice changed the outcome?</li><li>What did someone else add that helped?</li><li>Which supply would you pack again?</li></ul>
+    ${run.sequence.at(-1) === 'epilogue' ? '' : btn('strand-continue','Play one last scene','primary')}
+    ${btn('strand-replay','Start a fresh version','flat')}</div>${history}`;
+
+  const gear = scene.gear ? `<div class="supply-grid" aria-label="Pick a supply to use" role="group">
+    ${[null, ...run.selected].map(index => `<button type="button" class="supply ${run.gear === index ? 'chosen' : ''}"
+      data-action="strand-gear" data-id="${index ?? -1}" ${run.unavailable.includes(index) ? 'disabled' : ''} aria-pressed="${run.gear === index}">${index === null ? 'No supply' : esc(run.supplies[index])}</button>`).join('')}
+    </div>` : '';
+  const actions = scene.options
+    ? scene.options.map((option, index) => btn('strand-choice', esc(option), 'secondary', `data-id="${index}"`)).join('')
+    : btn('strand-event', completed === total - 1 ? 'Finish the story' : 'Next scene', 'primary');
+  return `<details class="panel"><summary>Your pack (${run.selected.length} supplies)</summary>
+    <p>${run.selected.map(index => `<span class="tag">${esc(run.supplies[index])}${run.unavailable.includes(index) ? ' (out of reach)' : ''}</span>`).join(' ')}</p></details>
+    <div class="event">
+      <div class="step">Scene ${completed + 1} of ${total}</div>
+      <div class="progress" role="progressbar" aria-label="Scenes completed" aria-valuenow="${completed}" aria-valuemin="0" aria-valuemax="${total}"><div style="width:${100 * completed / total}%"></div></div>
+      <h2 tabindex="-1" data-strand-heading>${esc(scene.title)}</h2>
+      <p><strong>${esc(scene.text)}</strong></p>${scene.context ? `<p>${esc(scene.context)}</p>` : ''}<p>${esc(scene.prompt)}</p>
+      ${gear}
+      <label class="field">Crew’s idea (optional)<textarea data-field="decision" placeholder="Keep a detail for later…">${esc(run.note)}</textarea></label>
+      <div class="row" style="margin-top:12px">${actions}</div>
+    </div>${history}`;
 }
 
 function startStrand(id) {
@@ -521,15 +695,21 @@ function startStrand(id) {
     ? pick(worlds.map((_, i) => i).filter(i => i !== previousWorld))
     : +id;
   const world = worlds[destination];
-  const worldSupplies = shuffle(world[3]).slice(0, 8);
-  const otherSupplies = shuffle(sharedSupplies.filter(item => !world[3].includes(item))).slice(0, 8);
+  const island = destination === 0;
+  const supplies = island ? [...islandSupplies] : shuffle([...world[3], ...extraWorldSupplies.get(world[0])]);
+  const defaultLimit = island ? 10 : 5;
   const difficulty = strandSettings.difficulty;
+  const mission = strandMissions[destination];
+  const complication = pick(mission.complications);
   strand = {
-    id: destination, difficulty, limit: +strandSettings.limit,
-    cause: pick(world[2]), goal: strandStories[destination][3],
-    supplies: shuffle([...worldSupplies, ...otherSupplies]), selected: [],
-    started: false, deck: [], history: [], notes: {},
-    total: {Gentle: 4, Standard: 6, Challenge: 8}[difficulty]
+    id: destination, difficulty,
+    limit: strandSettings.limit === 'auto' ? defaultLimit : +strandSettings.limit,
+    cause: mission.backstory,
+    goal: mission.goal,
+    supplies, selected: [], started: false, history: [], note: '',
+    sequence: [...strandSequences[difficulty]], complication: complication.text ?? complication,
+    packLoss: !!complication.packLoss, unavailable: [],
+    route: -1, recovery: null, gear: null
   };
   render();
 }
@@ -541,7 +721,32 @@ function generatePlan(){let budget=+builder.duration-5,eligible=shuffle(games.ma
 function render(){nav();main.innerHTML=({home, games:library,prompts:promptPage,themes:themesPage,stranded:strandedPage,sessions,favourites}[page]||home)();if(page==='games')results();if(!storageOK)main.insertAdjacentHTML('beforeend','<div class="notice">This browser blocks local storage. Favorites and sessions will last only while the page is open.</div>')}
 function add(i){if(!games[i])return;if(plan.includes(i)){toast('Already in your current session');return}plan.push(i);persistPlan();if(page==='sessions')render();toast('Added to session')}
 function confirmReplace(){return !plan.length||window.confirm('Replace the current session? Saved sessions will not be affected.')}
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.page){go(b.dataset.page);return}const a=b.dataset.action,i=+b.dataset.id,k=b.dataset.key;switch(a){case'surprise':go('surprise');break;case'browse':go('games');break;case'open':openGame(i);break;case'close':detail.close();break;case'favorite':fav.has(i)?fav.delete(i):fav.add(i);save('fav',[...fav]);if(detail.open){const currentStar=detail.querySelector('[data-action=favorite]');if(currentStar){currentStar.classList.toggle('saved',fav.has(i));currentStar.setAttribute('aria-pressed',String(fav.has(i)));currentStar.setAttribute('aria-label',(fav.has(i)?'Remove from':'Add to')+' favorites: '+games[i].name);currentStar.textContent=fav.has(i)?'★':'☆'}}render();toast(fav.has(i)?'Added to favorites':'Removed from favorites');break;case'add':add(i);break;case'print':window.print();break;case'reset-filters':filters={...defaultFilters};render();break;case'random-match':{let m=games.map((g,i)=>[g,i]).filter(([g])=>matches(g));m.length?openGame(pick(m)[1]):toast('No matching games');break}case'reroll-all':Object.keys(promptDecks).filter(k=>!locks.has(k)).forEach(drawPrompt);render();break;case'reroll':if(!locks.has(k))drawPrompt(k);render();break;case'lock':locks.has(k)?locks.delete(k):locks.add(k);render();break;case'theme-start':startTheme(i);break;case'theme-random':startTheme(Math.floor(Math.random()*(themes.length-1)));break;case'theme-back':themeRun=null;render();break;case'theme-mission':themeRun.missionIndex=Math.min(themeRun.missionIndex+1,themeRun.missions.length-1);render();break;case'theme-event':if(themeRun.deck.length)themeRun.history.push(themeRun.deck.pop());render();break;case'world-start':strandSettings.world=String(i);startStrand(i);break;case'strand-start':startStrand(strandSettings.world);break;case'strand-back':if(!strand||window.confirm('Leave this adventure and start over?')){strand=null;render()}break;case'supply':if(!strand.started){let p=strand.selected.indexOf(i);if(p>=0)strand.selected.splice(p,1);else if(strand.selected.length<strand.limit)strand.selected.push(i);render()}break;case'strand-lock':if(strand.selected.length===strand.limit){strand.started=true;strand.deck=strandChapter(strand);render()}break;case'strand-event':if(strand.deck.length){strand.history.push(strand.deck.shift());render()}break;case'strand-continue':if(strand.started&&!strand.deck.length){strand.deck=strandChapter(strand);strand.total+=strand.deck.length;strand.history.push(strand.deck.shift());render()}break;case'strand-replay':startStrand(strand.id);break;case'generate-plan':if(confirmReplace())generatePlan();break;case'move-up':if(i>0){[plan[i],plan[i-1]]=[plan[i-1],plan[i]];persistPlan();render()}break;case'move-down':if(i<plan.length-1){[plan[i],plan[i+1]]=[plan[i+1],plan[i]];persistPlan();render()}break;case'remove':plan.splice(i,1);persistPlan();render();break;case'clear-plan':if(confirmReplace()){plan=[];persistPlan();render()}break;case'save-plan':savedPlans.push({name:planName.trim()||'My improv session',ids:[...plan]});save('savedPlans',savedPlans);render();toast('Session saved');break;case'load-plan':if(confirmReplace()){plan=[...savedPlans[i].ids].filter(i=>games[i]);planName=savedPlans[i].name;persistPlan();render()}break;case'delete-plan':if(window.confirm('Delete this saved session?')){savedPlans.splice(i,1);save('savedPlans',savedPlans);render()}break;}});
-document.addEventListener('input',e=>{let k=e.target.dataset.field;if(k==='q'){filters.q=e.target.value;results()}else if(k==='planName'){planName=e.target.value;persistPlan();let h=main.querySelector('.print-only');if(h)h.textContent=planName}else if(k==='decision'&&strand)strand.notes[strand.history.length]=e.target.value;else if(k==='customTheme'&&themeRun)themeRun.custom=e.target.value});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.page){go(b.dataset.page);return}const a=b.dataset.action,i=+b.dataset.id,k=b.dataset.key;switch(a){case'surprise':go('surprise');break;case'browse':go('games');break;case'open':openGame(i);break;case'close':detail.close();break;case'favorite':fav.has(i)?fav.delete(i):fav.add(i);save('fav',[...fav]);if(detail.open){const currentStar=detail.querySelector('[data-action=favorite]');if(currentStar){currentStar.classList.toggle('saved',fav.has(i));currentStar.setAttribute('aria-pressed',String(fav.has(i)));currentStar.setAttribute('aria-label',(fav.has(i)?'Remove from':'Add to')+' favorites: '+games[i].name);currentStar.textContent=fav.has(i)?'★':'☆'}}render();toast(fav.has(i)?'Added to favorites':'Removed from favorites');break;case'add':add(i);break;case'print':window.print();break;case'reset-filters':filters={...defaultFilters};render();break;case'random-match':{let m=games.map((g,i)=>[g,i]).filter(([g])=>matches(g));m.length?openGame(pick(m)[1]):toast('No matching games');break}case'reroll-all':Object.keys(promptDecks).filter(k=>!locks.has(k)).forEach(drawPrompt);render();break;case'reroll':if(!locks.has(k))drawPrompt(k);render();break;case'lock':locks.has(k)?locks.delete(k):locks.add(k);render();break;case'theme-start':startTheme(i);break;case'theme-random':startTheme(Math.floor(Math.random()*(themes.length-1)));break;case'theme-back':themeRun=null;render();break;case'theme-mission':themeRun.missionIndex=Math.min(themeRun.missionIndex+1,themeRun.missions.length-1);render();break;case'theme-event':if(themeRun.deck.length)themeRun.history.push(themeRun.deck.pop());render();break;case'world-start':strandSettings.world=String(i);startStrand(i);break;case'strand-start':startStrand(strandSettings.world);break;case'strand-back':if(!strand||window.confirm('Leave this adventure and start over?')){strand=null;render()}break;case'supply':if(!strand.started){let p=strand.selected.indexOf(i);if(p>=0)strand.selected.splice(p,1);else if(strand.selected.length<strand.limit)strand.selected.push(i);render()}break;case'strand-lock':
+  if (!strand.started && strand.selected.length === strand.limit) {
+    strand.started = true;
+    render();
+    main.querySelector('[data-strand-heading]')?.focus();
+  }
+  break;
+case'strand-gear':
+  if (strandScene(strand)?.gear && (i === -1 || (strand.selected.includes(i) && !strand.unavailable.includes(i)))) {
+    strand.gear = i === -1 ? null : i;
+    b.parentElement.querySelectorAll('[data-action="strand-gear"]').forEach(button => {
+      button.classList.toggle('chosen', button === b);
+      button.setAttribute('aria-pressed', String(button === b));
+    });
+  }
+  break;
+case'strand-choice':advanceStrand(i);break;
+case'strand-event':advanceStrand();break;
+case'strand-continue':
+  if (!strandScene(strand) && strand.sequence.at(-1) !== 'epilogue') {
+    strand.sequence.push('epilogue');
+    render();
+    main.querySelector('[data-strand-heading]')?.focus();
+  }
+  break;
+case'strand-replay':startStrand(strand.id);break;case'generate-plan':if(confirmReplace())generatePlan();break;case'move-up':if(i>0){[plan[i],plan[i-1]]=[plan[i-1],plan[i]];persistPlan();render()}break;case'move-down':if(i<plan.length-1){[plan[i],plan[i+1]]=[plan[i+1],plan[i]];persistPlan();render()}break;case'remove':plan.splice(i,1);persistPlan();render();break;case'clear-plan':if(confirmReplace()){plan=[];persistPlan();render()}break;case'save-plan':savedPlans.push({name:planName.trim()||'My improv session',ids:[...plan]});save('savedPlans',savedPlans);render();toast('Session saved');break;case'load-plan':if(confirmReplace()){plan=[...savedPlans[i].ids].filter(i=>games[i]);planName=savedPlans[i].name;persistPlan();render()}break;case'delete-plan':if(window.confirm('Delete this saved session?')){savedPlans.splice(i,1);save('savedPlans',savedPlans);render()}break;}});
+document.addEventListener('input',e=>{let k=e.target.dataset.field;if(k==='q'){filters.q=e.target.value;results()}else if(k==='planName'){planName=e.target.value;persistPlan();let h=main.querySelector('.print-only');if(h)h.textContent=planName}else if(k==='decision'&&strand)strand.note=e.target.value;else if(k==='customTheme'&&themeRun)themeRun.custom=e.target.value});
 document.addEventListener('change',e=>{let k=e.target.dataset.field;if(!k)return;let v=e.target.value;if(k in filters&&k!=='q'){filters[k]=v;results()}else if(k.startsWith('build-'))builder[k.slice(6)]=v;else if(k in strandSettings)strandSettings[k]=v});
 render();})();</script></body></html>
